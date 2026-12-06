@@ -89,18 +89,28 @@ function drawWheel() {
   c.restore();
 }
 
+const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+function repeated(names, ps) {
+  const used = ps.flatMap(p => p.names.map(norm));
+  return names.filter((n, i) => used.includes(norm(n)) || (i === 1 && norm(n) === norm(names[0])));
+}
+const dupMsg = d => 'O nome ' + d.map(esc).join(', ') + ' já participou do sorteio ou está repetido. Cada pessoa só pode sortear uma vez. Se for outra pessoa com o mesmo nome, digite o nome completo.';
+
 async function trySpin() {
   if (spinning || !db || !namesOk()) return;
-  const names = draft.map(n => n.trim()), used = picks.flatMap(p => p.names.map(n => n.toLowerCase()));
-  const dups = names.filter((n, i) => used.includes(n.toLowerCase()) || (i === 1 && n.toLowerCase() === names[0].toLowerCase()));
-  if (dups.length && !dupOk) { setMsg('Nome repetido: ' + dups.map(esc).join(', ') + '. Confirme que são pessoas diferentes.'); $('#dupbar').classList.remove('hidden'); return; }
-  setMsg(''); $('#dupbar').classList.add('hidden'); dupOk = false;
-  spinning = true; syncBtn();
+  const names = draft.map(n => n.trim());
+  if (repeated(names, picks).length) { setMsg(dupMsg(repeated(names, picks))); return; }
+  setMsg(''); spinning = true; syncBtn();
+  let got = false;
   try {
-    // só uma dupla gira por vez: reserva a vez no banco compartilhado
+    // só uma dupla por vez: reserva a vez e confere tudo de novo com os dados mais recentes
     const lock = await fbdb.ref('lock').transaction(cur => (cur && cur.until > Date.now()) ? undefined : { until: Date.now() + 7000, by: tab });
     if (!lock.committed) { spinning = false; setMsg('Outra dupla está girando agora. Aguarde alguns segundos e tente de novo.'); syncBtn(); return; }
-    const val = (await picksRef.once('value')).val() || {}, taken = Object.keys(val).map(Number);
+    got = true;
+    const val = (await picksRef.once('value')).val() || {}, list = Object.values(val), taken = list.map(p => p.dishIdx);
+    if (list.some(p => p.revealAt > Date.now())) { spinning = false; setMsg('Outra dupla está girando agora. Aguarde alguns segundos e tente de novo.'); syncBtn(); return; }
+    const d = repeated(names, list);
+    if (d.length) { spinning = false; setMsg(dupMsg(d)); syncBtn(); return; }
     const free = DISHES.map((_, i) => i).filter(i => !taken.includes(i));
     if (!free.length) { spinning = false; refresh(); return; }
     const pick = free[rnd(free.length)], ts = Date.now();
@@ -113,6 +123,8 @@ async function trySpin() {
     animate(pick);
   } catch (e) {
     spinning = false; setMsg('Não foi possível registrar o sorteio. Confira a conexão e as regras do Firebase.'); syncBtn();
+  } finally {
+    if (got) fbdb.ref('lock').remove().catch(() => {});
   }
 }
 
