@@ -3,12 +3,12 @@ const DISHES = ['Arroz primavera','Macarronese','Farofa caseira','Lombo recheado
 const COLORS = ['#e8453c','#e07b00','#c99a00','#3f9b43','#12805c','#0089b8','#3d5afe','#7e57c2','#c2188a','#d9534f','#8d6e63','#1f9a8f'];
 const SPIN_MS = 5400;
 
-// COLE AQUI os dados do seu projeto Firebase (veja o README)
+// Dados do projeto Firebase
 const FIREBASE_CONFIG = {
-  apiKey: 'COLE_AQUI',
-  authDomain: 'COLE_AQUI.firebaseapp.com',
-  databaseURL: 'COLE_AQUI',
-  projectId: 'COLE_AQUI'
+  apiKey: 'AIzaSyDlFrbkV5SYkRGAV7IbfTRZKzgvx92CwHM',
+  authDomain: 'sorteio-bdc1c.firebaseapp.com',
+  databaseURL: 'https://sorteio-bdc1c-default-rtdb.firebaseio.com',
+  projectId: 'sorteio-bdc1c'
 };
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
