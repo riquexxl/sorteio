@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteio de Pratos</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cf"></canvas>
+<div class="wrap">
+  <div class="top"><button id="snd" type="button"></button></div>
+  <h1>🍽️ Sorteio de Pratos</h1>
+  <p class="sub">A lista é compartilhada: todos veem o que cada dupla tirou, ao vivo</p>
+  <div id="note"></div>
+  <div class="stats" id="stats"></div>
+  <div id="fin" class="card hidden"><div class="fin">🎉 SORTEIO FINALIZADO! 🎉</div>
+    <div class="bar center noprint"><button id="print" type="button" class="p">🖨️ Imprimir / Salvar PDF</button></div></div>
+  <div id="play">
+    <div class="card"><h2 id="dnum"></h2>
+      <p class="sub left">A roleta só é liberada depois que os dois nomes forem digitados.</p>
+      <div class="who">
+        <input id="n0" placeholder="Nome da pessoa 1" maxlength="40" aria-label="Nome da pessoa 1" autocomplete="off">
+        <input id="n1" placeholder="Nome da pessoa 2" maxlength="40" aria-label="Nome da pessoa 2" autocomplete="off">
+      </div>
+      <div id="msg"></div>
+      <div id="dupbar" class="bar hidden"><button id="dupok" type="button">Sim, são pessoas diferentes</button></div>
+    </div>
+    <div class="stage"><div class="ptr"></div><canvas id="wheel" width="800" height="800"></canvas><div class="hub">🍴</div></div>
+    <button id="spin" type="button" class="p spin" disabled>GIRAR ROLETA</button>
+  </div>
+  <div id="result"></div>
+  <div class="card"><h2>Histórico e controle</h2><div class="tw"><table>
+    <thead><tr><th>Dupla</th><th>Participantes</th><th>Prato sorteado</th><th>Status</th></tr></thead>
+    <tbody id="rows"></tbody></table></div></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
